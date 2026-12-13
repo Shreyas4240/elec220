@@ -1,6 +1,3 @@
-"""
-6 state model 
-"""
 import json
 import numpy as np
 from scipy.integrate import solve_ivp
@@ -9,12 +6,12 @@ from scipy.signal import savgol_filter
 # shared params
 P = dict(
     G_basal=90.0,   # mg/dl
-    k_X=5e-4,       # 1/min per (uU/ml)  insulin sensitivity
-    T_I=10.0,       # min  plasma insulin clearance
-    T_X=50.0,       # min  remote insulin action
+    k_X=507e-6,     # ml/uU/min insulin sensitivity
+    T_I=3.33,       # min  plasma insulin clearance
+    T_X=47.78,       # min  remote insulin action
     T_Y=16.0,       # min  interstitial (sensor) delay
-    T_1=5.0,        # min  first-phase response
-    T_2=20.0,       # min  second-phase response
+    T_1=4.0,         # min  first-phase response
+    T_2=12.0,       # min  second-phase response
 )
 CASES = {
     "nondiabetic": dict(T_G=32.45, k_G1=1.08, k_G2=0.107),
