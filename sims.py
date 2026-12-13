@@ -1,5 +1,5 @@
 """
-6 state glucose model 
+6 state model 
 """
 import json
 import numpy as np
@@ -73,6 +73,13 @@ for name, c in CASES.items():
         dys = savgol_filter(yr, SG_WIN, SG_ORD, deriv=1, delta=DT, mode="interp")
         sweep[str(sd)] = dict(raw=rmse(yr, G), smoothed=rmse(ys, G),
                               corrected=rmse(ys + P["T_Y"] * dys, G))
+    # smoothing-window sweep on the same noisy signal
+    win = {}
+    for w in (11, 21, 31, 41):
+        ys = savgol_filter(y_raw, w, SG_ORD, mode="interp")
+        dys = savgol_filter(y_raw, w, SG_ORD, deriv=1, delta=DT, mode="interp")
+        gw = ys + P["T_Y"] * dys
+        win[str(w)] = dict(corrected=rmse(gw, G), peak=float(gw.max()))
     pk = int(np.argmax(G)); pky = int(np.argmax(Y)); pkh = int(np.argmax(g_hat))
     out[name] = dict(
         rmse=dict(raw=rmse(y_raw, G), smoothed=rmse(y_smooth, G),
@@ -84,7 +91,7 @@ for name, c in CASES.items():
         peak_I=float(I.max()), t_peak_I=float(t[np.argmax(I)]),
         G_at_120=float(G[t == 120][0]), G_at_360=float(G[-1]),
         t_back_10pct=float(t[(t > t[pk]) & (G < 0.1 * G[pk])][0]) if np.any((t > t[pk]) & (G < 0.1 * G[pk])) else None,
-        TY_sensitivity=sens, noise_sweep=sweep,
+        TY_sensitivity=sens, noise_sweep=sweep, window_sweep=win,
     )
     series[name] = dict(t=t, G=G, I=I, Y=Y, y_raw=y_raw, y_smooth=y_smooth, g_hat=g_hat)
 
